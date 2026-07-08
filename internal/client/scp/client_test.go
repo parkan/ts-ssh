@@ -19,6 +19,23 @@ func TestConstants(t *testing.T) {
 	}
 }
 
+// dialAddr must join once; a pre-joined host becomes "[host:22]:22"
+func TestDialAddr(t *testing.T) {
+	tests := []struct {
+		host string
+		want string
+	}{
+		{"bluefin-1", "bluefin-1:22"},
+		{"100.70.192.43", "100.70.192.43:22"},
+		{"fd7a:115c:a1e0::1", "[fd7a:115c:a1e0::1]:22"},
+	}
+	for _, tt := range tests {
+		if got := dialAddr(tt.host); got != tt.want {
+			t.Errorf("dialAddr(%q) = %q, want %q", tt.host, got, tt.want)
+		}
+	}
+}
+
 // TestHandleCliScpValidation tests input validation
 func TestHandleCliScpValidation(t *testing.T) {
 	// Create silent logger for tests

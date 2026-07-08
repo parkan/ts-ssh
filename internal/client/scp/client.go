@@ -24,6 +24,11 @@ const (
 	DefaultSshPort = config.DefaultSSHPort
 )
 
+// join once; a pre-joined host would become "[host:22]:22"
+func dialAddr(host string) string {
+	return net.JoinHostPort(host, DefaultSshPort)
+}
+
 // Removed "fmt" and "os" as they are available from main package context
 // Removed "golang.org/x/crypto/ssh/knownhosts" as it's not directly used here
 // Removed "path/filepath" as it's not used
@@ -39,7 +44,7 @@ func HandleCliScp(
 	currentUser *user.User, // For known_hosts
 	localPath string,
 	remotePath string,
-	targetHost string, // Host for the SCP operation
+	targetHost string, // bare host, no port
 	isUpload bool,
 	verbose bool,
 ) error {
@@ -50,10 +55,7 @@ func HandleCliScp(
 		return errors.New("empty local or remote path")
 	}
 
-	// Ensure defaultSSHPort is accessible. For now, define locally if not shared.
-	// const defaultSSHPort = "22" // Already defined in this file for performSCPTransfer
-
-	sshTargetAddr := net.JoinHostPort(targetHost, DefaultSshPort) // Use public constant
+	sshTargetAddr := dialAddr(targetHost)
 
 	var authMethods []ssh.AuthMethod
 	if sshKeyPath != "" {
